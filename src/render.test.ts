@@ -143,10 +143,43 @@ describe("buildTree", () => {
     const [prompt] = runTurnMock.mock.calls[0];
     expect(prompt).toContain("結論");
     expect(prompt).toContain("全体");
-    expect(prompt).toContain("粒度");
     expect(prompt).toContain("並べ替え");
+    // 書き手の作業順に並べるのが「思いついた順」の正体
+    expect(prompt).toContain("次に抱く問い");
+    expect(prompt).toContain("書き手の作業順");
+    // 「背景」「実装」のような話題ラベルの見出しは中身を伝えない
+    expect(prompt).toContain("話題のラベル");
     // 短い文書で無理に型を埋めさせない
     expect(prompt).toContain("省いて");
+  });
+
+  it("説明の中身の書き方をプロンプトに含める", async () => {
+    runTurnMock.mockResolvedValue({
+      result: "[]",
+      sessionId: "session-1",
+      stopReason: "end_turn",
+    });
+
+    await buildTree("入力");
+
+    const [prompt] = runTurnMock.mock.calls[0];
+    // 図と言葉の両方が要る。図だけにすると片方を削っただけになる
+    expect(prompt).toContain("図だけ");
+    expect(prompt).toContain("たとえば");
+    expect(prompt).toContain("身近な");
+  });
+
+  it("図や表に添える説明はproseを使ってよいと伝える", async () => {
+    runTurnMock.mockResolvedValue({
+      result: "[]",
+      sessionId: "session-1",
+      stopReason: "end_turn",
+    });
+
+    await buildTree("入力");
+
+    const [prompt] = runTurnMock.mock.calls[0];
+    expect(prompt).toContain("添える説明");
   });
 
   it("heroを導入ではなく結論として説明する", async () => {
